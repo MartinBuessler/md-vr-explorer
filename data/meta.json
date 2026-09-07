@@ -1,0 +1,285 @@
+{
+ "frames": 621,
+ "atoms": 1113,
+ "lo": [
+  -33.756507873535156,
+  0.0,
+  -17.06369972229004
+ ],
+ "span": [
+  67.51301574707031,
+  30.685020446777344,
+  34.12739944458008
+ ],
+ "groups": [
+  {
+   "element": "Helium",
+   "count": 2,
+   "radius": 0.73,
+   "color": [
+    1.0,
+    0.3663,
+    0.0865
+   ],
+   "metallic": 0.0,
+   "roughness": 0.2
+  },
+  {
+   "element": "Helium",
+   "count": 2,
+   "radius": 0.73,
+   "color": [
+    1.0,
+    0.3663,
+    0.0865
+   ],
+   "metallic": 0.0,
+   "roughness": 0.2
+  },
+  {
+   "element": "Helium",
+   "count": 2,
+   "radius": 0.73,
+   "color": [
+    1.0,
+    0.3663,
+    0.0865
+   ],
+   "metallic": 0.0,
+   "roughness": 0.2
+  },
+  {
+   "element": "Hydrogen",
+   "count": 172,
+   "radius": 0.32,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.1
+  },
+  {
+   "element": "Hydrogen",
+   "count": 172,
+   "radius": 0.32,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.1
+  },
+  {
+   "element": "Hydrogen",
+   "count": 172,
+   "radius": 0.32,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.1
+  },
+  {
+   "element": "Neon",
+   "count": 15,
+   "radius": 1.4,
+   "color": [
+    0.9387,
+    0.6308,
+    0.956
+   ],
+   "metallic": 0.3,
+   "roughness": 0.2
+  },
+  {
+   "element": "Neon",
+   "count": 15,
+   "radius": 1.4,
+   "color": [
+    0.9387,
+    0.6308,
+    0.956
+   ],
+   "metallic": 0.3,
+   "roughness": 0.2
+  },
+  {
+   "element": "Neon",
+   "count": 15,
+   "radius": 1.4,
+   "color": [
+    0.9387,
+    0.6308,
+    0.956
+   ],
+   "metallic": 0.3,
+   "roughness": 0.2
+  },
+  {
+   "element": "Oxygen",
+   "count": 86,
+   "radius": 0.73,
+   "color": [
+    1.0,
+    0.05,
+    0.05
+   ],
+   "metallic": 0.0,
+   "roughness": 0.2
+  },
+  {
+   "element": "Oxygen",
+   "count": 86,
+   "radius": 0.73,
+   "color": [
+    1.0,
+    0.05,
+    0.05
+   ],
+   "metallic": 0.0,
+   "roughness": 0.2
+  },
+  {
+   "element": "Oxygen",
+   "count": 86,
+   "radius": 0.73,
+   "color": [
+    1.0,
+    0.0497,
+    0.0497
+   ],
+   "metallic": 0.0,
+   "roughness": 0.2
+  },
+  {
+   "element": "Zinc",
+   "count": 96,
+   "radius": 1.25,
+   "color": [
+    0.4346,
+    0.4324,
+    0.5906
+   ],
+   "metallic": 1.0,
+   "roughness": 0.0
+  },
+  {
+   "element": "Zinc",
+   "count": 96,
+   "radius": 1.25,
+   "color": [
+    0.4179,
+    0.4287,
+    0.5906
+   ],
+   "metallic": 0.9,
+   "roughness": 0.2
+  },
+  {
+   "element": "Zinc",
+   "count": 96,
+   "radius": 1.25,
+   "color": [
+    0.4179,
+    0.4287,
+    0.5906
+   ],
+   "metallic": 0.9,
+   "roughness": 0.2
+  }
+ ],
+ "labels": [
+  {
+   "text": "-1.5 V",
+   "p": [
+    -14.628,
+    -1.867,
+    -11.597
+   ],
+   "size": 2.0
+  },
+  {
+   "text": "+2 V",
+   "p": [
+    18.031,
+    -2.355,
+    -14.09
+   ],
+   "size": 2.0
+  },
+  {
+   "text": "0 V",
+   "p": [
+    2.45,
+    -2.25,
+    -3.025
+   ],
+   "size": 2.0
+  },
+  {
+   "text": "O  molecule on a Zn 001 surface",
+   "p": [
+    13.756,
+    -6.11,
+    -3.452
+   ],
+   "size": 2.0
+  },
+  {
+   "text": "2",
+   "p": [
+    12.072,
+    -6.549,
+    -3.388
+   ],
+   "size": 1.24
+  },
+  {
+   "text": "Zn",
+   "p": [
+    -7.087,
+    4.244,
+    7.712
+   ],
+   "size": 2.0
+  },
+  {
+   "text": "H O",
+   "p": [
+    -6.727,
+    18.337,
+    7.714
+   ],
+   "size": 2.0
+  },
+  {
+   "text": "Ne",
+   "p": [
+    -6.693,
+    30.159,
+    7.714
+   ],
+   "size": 2.0
+  },
+  {
+   "text": "2",
+   "p": [
+    -8.214,
+    17.81,
+    7.708
+   ],
+   "size": 1.24
+  }
+ ],
+ "step": 7,
+ "size": [
+  67.51301574707031,
+  30.685020446777344,
+  34.12739944458008
+ ]
+}

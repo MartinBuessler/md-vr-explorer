@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ritwickdey.liveserver",
+    "esbenp.prettier-vscode",
+    "slevesque.shader"
+  ]
+}

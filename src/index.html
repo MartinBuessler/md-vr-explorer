@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zn/O₂ MD Explorer — dev</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" class="panel">
+  <div class="eyebrow">Molecular dynamics · 621 steps</div>
+  <h1>O₂ on a Zn(001) surface</h1>
+  <div class="sub">1113 atoms in water, three applied potentials</div>
+  <div class="cells">
+    <div class="cell"><b>−1.5 V</b><span>cathodic</span></div>
+    <div class="cell"><b>0 V</b><span>open circuit</span></div>
+    <div class="cell"><b>+2 V</b><span>anodic</span></div>
+  </div>
+  <div id="bar"><div id="barfill"></div></div>
+  <div id="stat">loading trajectory…</div>
+  <div class="keys">
+    <b>W A S D</b><span>walk · <b>Q</b> <b>E</b> down / up</span>
+    <b>drag</b><span>look around</span>
+    <b>space</b><span>play / pause</span>
+    <b>1 2 3</b><span>bench · room · full scale</span>
+    <b>R</b><span>reset view</span>
+  </div>
+</div>
+
+<div id="legend" class="panel"></div>
+<div id="note">Open in the Quest 3 browser and press <b>Enter VR</b> to walk through the cell at full scale.</div>
+<button id="enter" disabled>checking VR…</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>if(!window.THREE){document.write('<scr'+'ipt src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"><\/scr'+'ipt>')}</script>
+<script src="app.js"></script>
+<script>
+/* dev mode: the trajectory is fetched from ../data/ so the source stays small and
+   diffable. `python tools/build.py` inlines the same data into the published page. */
+(async function(){
+  try{
+    const [meta, buf] = await Promise.all([
+      fetch('../data/meta.json').then(r => r.json()),
+      fetch('../data/positions.bin').then(r => r.arrayBuffer())
+    ]);
+    window.MDVR.boot(meta, new Int16Array(buf));
+  }catch(e){
+    document.getElementById('stat').textContent =
+      'could not load ../data/ — run tools/serve.py and open through http://localhost:8000 (' + e.message + ')';
+  }
+})();
+</script>
+</body>
+</html>

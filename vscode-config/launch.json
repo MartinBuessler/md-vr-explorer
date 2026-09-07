@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Open dev page in Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:8000/src/index.html",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Serve (localhost)"
+    },
+    {
+      "name": "Open built page in Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:8000/index.html",
+      "webRoot": "${workspaceFolder}"
+    }
+  ]
+}

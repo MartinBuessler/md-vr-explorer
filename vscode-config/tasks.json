@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Serve (localhost)",
+      "type": "shell",
+      "command": "python tools/serve.py",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "detail": "http://localhost:8000/src/index.html — localhost counts as secure, so VR works with a tethered headset"
+    },
+    {
+      "label": "Serve HTTPS (for the headset over Wi-Fi)",
+      "type": "shell",
+      "command": "python tools/serve.py --https",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "detail": "Self-signed cert; the Quest will ask you to accept it once"
+    },
+    {
+      "label": "Build published page",
+      "type": "shell",
+      "command": "python tools/build.py",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": [],
+      "detail": "Inlines CSS, JS and the trajectory into ./index.html (what GitHub Pages serves)"
+    },
+    {
+      "label": "Export trajectory from Blender",
+      "type": "shell",
+      "command": "& '${config:mdvr.blender}' '${config:mdvr.blendFile}' --background --python tools/export_trajectory.py",
+      "problemMatcher": [],
+      "detail": "Set mdvr.blender and mdvr.blendFile in .vscode/settings.json, or just run the script from Blender's Scripting tab"
+    },
+    {
+      "label": "Build, then publish",
+      "type": "shell",
+      "command": "python tools/build.py; git add -A; git commit -m 'update trajectory'; git push",
+      "problemMatcher": [],
+      "detail": "Rebuild and push — the live page updates about a minute later"
+    }
+  ]
+}

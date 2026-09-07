@@ -1,0 +1,13 @@
+{
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "editor.tabSize": 2,
+  "[python]": { "editor.tabSize": 4 },
+  "files.associations": { "*.html": "html" },
+  "search.exclude": {
+    "data/positions.bin": true,
+    "index.html": true,
+    "certs": true
+  },
+  "files.watcherExclude": { "**/data/positions.bin": true }
+}

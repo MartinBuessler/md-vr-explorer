@@ -1,0 +1,10 @@
+certs/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# The exported trajectory is committed on purpose: it is the input the build
+# needs, and GitHub Pages serves the built page from the repo root.
+# If it ever gets too heavy, ignore it here and keep it outside git instead.
+# data/positions.bin

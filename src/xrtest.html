@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebXR Probe</title>
+<style>
+  body{margin:0;background:#0d0f14;color:#e8ecf4;
+       font:16px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 22px 60px}
+  h1{font-size:22px;margin:0 0 4px;font-weight:600}
+  .sub{color:#8e97a8;font-size:14px;margin-bottom:22px}
+  button{display:block;width:100%;margin:0 0 18px;padding:22px;font:600 20px/1 inherit;
+         border:0;border-radius:10px;background:#3b5bdb;color:#fff}
+  button:active{background:#2f49b0}
+  #log{white-space:pre-wrap;word-break:break-word;font-size:15px}
+  .ok{color:#63d68a}.bad{color:#ff8f7a}.dim{color:#8e97a8}
+  .row{padding:7px 0;border-bottom:1px solid #ffffff14}
+</style>
+</head>
+<body style="margin:0">
+<div class="wrap">
+  <h1>WebXR probe</h1>
+  <div class="sub">Tells us exactly which part of the VR handshake fails.</div>
+  <button id="go">Run the test</button>
+  <div id="log"></div>
+</div>
+<script>
+const log = document.getElementById('log');
+function line(txt, cls){
+  const d = document.createElement('div');
+  d.className = 'row ' + (cls||'');
+  d.textContent = txt;
+  log.appendChild(d);
+}
+function err(e){ return (e && (e.name + ' — ' + e.message)) || String(e); }
+
+line('page origin: ' + location.protocol, 'dim');
+line('secure context: ' + window.isSecureContext, window.isSecureContext ? 'ok' : 'bad');
+line('inside a frame: ' + (window.self !== window.top), (window.self !== window.top) ? 'bad' : 'ok');
+line('navigator.xr: ' + (!!navigator.xr), navigator.xr ? 'ok' : 'bad');
+line('user agent: ' + navigator.userAgent, 'dim');
+
+document.getElementById('go').addEventListener('click', async () => {
+  log.innerHTML = '';
+  if(!navigator.xr){ line('no navigator.xr — nothing to test', 'bad'); return; }
+
+  try{
+    const ok = await navigator.xr.isSessionSupported('immersive-vr');
+    line('isSessionSupported(immersive-vr): ' + ok, ok ? 'ok' : 'bad');
+  }catch(e){ line('isSessionSupported threw: ' + err(e), 'bad'); }
+
+  // 1. can a bare WebGL context be made XR compatible?
+  let gl = null;
+  try{
+    const cv = document.createElement('canvas');
+    gl = cv.getContext('webgl2', {xrCompatible:true}) || cv.getContext('webgl', {xrCompatible:true});
+    line('webgl context: ' + (gl ? (gl.constructor.name) : 'FAILED'), gl ? 'ok' : 'bad');
+    if(gl && gl.makeXRCompatible){ await gl.makeXRCompatible(); line('makeXRCompatible(): ok', 'ok'); }
+  }catch(e){ line('webgl / makeXRCompatible failed: ' + err(e), 'bad'); }
+
+  // 2. try a series of session configurations, least demanding last
+  const configs = [
+    ['no features at all',            {}],
+    ['optional local-floor',          {optionalFeatures:['local-floor']}],
+    ['optional local-floor + hands',  {optionalFeatures:['local-floor','hand-tracking']}],
+    ['required local',                {requiredFeatures:['local']}],
+    ['required viewer',               {requiredFeatures:['viewer']}]
+  ];
+  let session = null, winner = null;
+  for(const [label, opts] of configs){
+    try{
+      session = await navigator.xr.requestSession('immersive-vr', opts);
+      winner = label;
+      line('requestSession [' + label + ']: SESSION STARTED', 'ok');
+      break;
+    }catch(e){
+      line('requestSession [' + label + ']: ' + err(e), 'bad');
+    }
+  }
+  if(!session){ line('every configuration was refused — copy these lines back to Claude', 'bad'); return; }
+
+  // 3. which reference spaces exist?
+  for(const rs of ['local-floor','local','viewer','bounded-floor']){
+    try{ await session.requestReferenceSpace(rs); line('reference space ' + rs + ': ok', 'ok'); }
+    catch(e){ line('reference space ' + rs + ': ' + err(e), 'dim'); }
+  }
+
+  // 4. attach a layer and draw one frame, so we know rendering works too
+  try{
+    if(!gl){ const cv=document.createElement('canvas'); gl=cv.getContext('webgl2',{xrCompatible:true}); }
+    await gl.makeXRCompatible();
+    const layer = new XRWebGLLayer(session, gl);
+    session.updateRenderState({baseLayer: layer});
+    const space = await session.requestReferenceSpace('local').catch(()=>session.requestReferenceSpace('viewer'));
+    let n = 0;
+    session.requestAnimationFrame(function loop(t, frame){
+      gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+      gl.clearColor(0.12, 0.45 + 0.3*Math.sin(n/20), 0.85, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if(++n < 260) session.requestAnimationFrame(loop);
+      else session.end();
+    });
+    line('layer attached — you should see a pulsing blue field for a few seconds', 'ok');
+    line('WORKING configuration: ' + winner, 'ok');
+    session.addEventListener('end', ()=> line('session ended cleanly', 'ok'));
+  }catch(e){
+    line('layer / render failed: ' + err(e), 'bad');
+    try{ session.end(); }catch(_){}
+  }
+});
+</script>
+
+</body>
+</html>
