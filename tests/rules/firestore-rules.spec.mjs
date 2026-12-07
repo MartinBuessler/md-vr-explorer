@@ -119,7 +119,7 @@ test('the admin is the verified email; members are added by an admin only', asyn
   await assertFails(getDoc(doc(anon(), 'members/bob')));
 });
 
-test('the admin may raise one member's upload limit, within what a buffer can hold', async () => {
+test("the admin may raise one member's upload limit, within what a buffer can hold", async () => {
   await assertSucceeds(setDoc(doc(admin(), 'members/bob'), { email: 'bob@x.org', role: 'member', maxMB: 100 }));
   await assertFails(setDoc(doc(admin(), 'members/bob'), { email: 'bob@x.org', role: 'member', maxMB: 5000 }));
   await assertFails(setDoc(doc(admin(), 'members/bob'), { email: 'bob@x.org', role: 'member', maxMB: '100' }));
