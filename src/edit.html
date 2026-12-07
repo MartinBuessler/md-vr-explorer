@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Editor — Atomistic Hub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/hub.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body class="editing">
+<canvas id="cv"></canvas>
+
+<!-- the same panel visitors see, filled live from the scene being edited -->
+<div id="hud" class="panel">
+  <div class="eyebrow" id="eyebrow">Atomistic simulation</div>
+  <h1 id="title">New scene</h1>
+  <div class="sub" id="subtitle"></div>
+  <div class="about" id="about"></div>
+  <div class="cells" id="cells"></div>
+  <div id="bar"><div id="barfill"></div></div>
+  <div id="stat">no trajectory yet</div>
+  <div class="keys">
+    <b>W A S D</b><span>walk · <b>Q</b> <b>E</b> down / up</span>
+    <b>drag</b><span>look around</span>
+    <b>space</b><span>play / pause</span>
+    <b>1 2 3</b><span>bench · room · full scale</span>
+    <b>R</b><span>reset view</span>
+  </div>
+</div>
+
+<div id="legend" class="panel"></div>
+<div id="note"></div>
+<button id="enter" disabled>checking VR…</button>
+
+<aside id="editor" class="panel" hidden>
+  <header>
+    <a class="brand" href="/">Atomistic Hub</a>
+    <span id="saveState">Not saved yet</span>
+    <button id="save" class="primary">Save</button>
+  </header>
+  <p id="notice" class="notice" hidden></p>
+
+  <div id="shareBox" class="share" hidden>
+    <label>Link to share<input id="link" readonly></label>
+    <div class="actions">
+      <button id="copy">Copy link</button>
+      <a id="open" class="button" target="_blank" rel="noopener">Open viewer</a>
+      <button id="qrShow">QR code</button>
+    </div>
+    <div id="qrBox" class="qr" hidden>
+      <canvas id="qr" width="10" height="10" aria-label="QR code of the link"></canvas>
+      <div class="actions"><button id="qrSave">Download for a poster</button></div>
+    </div>
+  </div>
+
+  <details open>
+    <summary>Scene</summary>
+    <label>Title<input id="fTitle" maxlength="200"></label>
+    <label>Subtitle<input id="fSubtitle" maxlength="200"></label>
+    <label>Author<input id="fAuthor" maxlength="120"></label>
+    <label>Description<textarea id="fDescription" rows="3" maxlength="600"></textarea></label>
+    <fieldset class="choice">
+      <legend>Visibility</legend>
+      <label class="check"><input id="vPrivate" type="radio" name="vis">Private: only people you give the link to can view it</label>
+      <label class="check"><input id="vPublic" type="radio" name="vis">Public: listed in the gallery and its search</label>
+    </fieldset>
+    <label class="check" id="licenceRow" hidden><input id="fLicence" type="checkbox">
+      <span>I publish this scene under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+      and may do so: the data is mine or my group's to share, and not under embargo.</span></label>
+    <label>Folder<select id="fFolder"></select></label>
+    <p class="hint"><span id="ownerNote"></span> Members of the folder can edit the scene too.</p>
+  </details>
+
+  <details>
+    <summary>Keywords<span class="n" id="nKeywords"></span></summary>
+    <p class="hint">How people find the scene in the gallery. A public scene needs a method and a topic.</p>
+    <label>Method<select id="kMethod"></select></label>
+    <label>Simulation code<select id="kCode"></select></label>
+    <label>Topics</label>
+    <div class="chips" id="kTopics"></div>
+    <label>Other keywords<input id="kTags" placeholder="e.g. ZnO, water splitting, 300 K" maxlength="300"></label>
+    <label>DOI of the paper or data set<input id="kDoi" placeholder="10.xxxx/…" maxlength="160"></label>
+    <p class="hint">The elements are taken from the trajectory.</p>
+  </details>
+
+  <details>
+    <summary>Trajectories<span class="n" id="nSystems"></span></summary>
+    <div id="systems"></div>
+    <div class="actions">
+      <button id="addSystem">Add trajectories…</button>
+    </div>
+    <p class="hint">Set the trajectories on a grid on the floor, in their order, rows running from the front to the back.</p>
+    <div class="gridopts">
+      <label class="short">Per row<input id="gPerRow" type="number" min="1" step="1" placeholder="auto"></label>
+      <label class="wide">Spacing
+        <select id="gMode">
+          <option value="edge">gap between the boxes</option>
+          <option value="centre">from centre to centre</option>
+        </select>
+      </label>
+      <label class="short"><span id="gDxText">Gap across</span> (Å)<input id="gDx" type="number" min="0" step="0.5" value="6"></label>
+      <label class="short"><span id="gDzText">Gap between rows</span> (Å)<input id="gDz" type="number" min="0" step="0.5" value="6"></label>
+      <label class="check wide"><input id="gTags" type="checkbox">A name tag under each structure, with its file name</label>
+    </div>
+    <div class="actions"><button id="arrange">Arrange on the grid</button></div>
+  </details>
+
+  <details open>
+    <summary>Atoms<span class="n" id="nStyles"></span></summary>
+    <div id="selection"></div>
+    <div id="styles"></div>
+    <p class="hint">Under “More”, each rule chooses how its atoms are drawn: spheres, ball and stick,
+       sticks, a smooth transparent surface (good for water), or coordination polyhedra.
+       Rules apply in order, each on top of the element’s defaults: a later rule wins.
+       <a href="/guide#rules" target="_blank" rel="noopener">How rules work</a></p>
+  </details>
+
+  <details id="geometrySection">
+    <summary>Geometry</summary>
+    <p class="hint">How bonds, hydrogen bonds and polyhedra are found. Each value is a default that you
+       can change for this scene. <a href="/guide#geometry" target="_blank" rel="noopener">What each one does</a></p>
+    <div class="inline">
+      <label class="short" title="A bond joins two atoms closer than this × the sum of their covalent radii">Bond factor<input id="geoBond" type="number" min="0.5" max="3" step="0.05"></label>
+      <label class="short" title="A polyhedron’s corners are the ligands closer than this × the sum of the covalent radii, unless its rule gives a distance">Polyhedron factor<input id="geoPoly" type="number" min="0.5" max="3" step="0.05"></label>
+    </div>
+    <label class="check"><input id="geoMetal" type="checkbox">Bonds between metal atoms too (e.g. to show a metal lattice as ball and stick)</label>
+    <label class="check"><input id="fHbonds" type="checkbox">Draw hydrogen bonds D–H···A (dashed lines)</label>
+    <div class="inline">
+      <label class="short" title="The longest H···A distance that counts">Max. H···A (Å)<input id="geoMaxHA" type="number" min="1" max="5" step="0.05"></label>
+      <label class="short" title="The angle D–H···A at the hydrogen must be wider than this">Min. angle (°)<input id="geoMinAngle" type="number" min="0" max="180" step="5"></label>
+    </div>
+    <label>Donors and acceptors (D and A)</label>
+    <div class="chips" id="geoElements"></div>
+    <div class="actions"><button id="geoReset" class="link" hidden>Back to the defaults</button></div>
+  </details>
+
+  <details id="boxSection">
+    <summary>Simulation box</summary>
+    <p class="hint">How the simulation cells are drawn, for every trajectory that has one. A single box can be
+       switched off under Trajectories.</p>
+    <div class="inline">
+      <label>Line
+        <select id="bLine">
+          <option value="solid">solid</option>
+          <option value="dashed">dashed</option>
+          <option value="dotted">dotted</option>
+          <option value="hidden">hidden</option>
+        </select>
+      </label>
+      <label class="short">Width (Å)<input id="bWidth" type="number" min="0" max="5" step="0.05" title="0 is the thinnest line the screen can draw"></label>
+      <label class="short">Colour<input id="bColor" type="color"></label>
+    </div>
+    <p class="hint">A width of 0 draws the thinnest line the screen allows; from 0.05 Å up, the line is as thick
+       as asked and grows as you walk closer, like the atoms.</p>
+  </details>
+
+  <details>
+    <summary>Labels<span class="n" id="nLabels"></span></summary>
+    <div id="labels"></div>
+    <div class="actions"><button id="addLabel">Add a label</button></div>
+  </details>
+
+  <details>
+    <summary>3D objects<span class="n" id="nObjects"></span></summary>
+    <p class="hint">STL or glTF (.glb) models placed in the scene, for example the device a simulation
+       sits in. Up to 15 MB each. Position and size are in Å; a model drawn in millimetres needs a scale.</p>
+    <div id="objects"></div>
+    <div class="actions"><label class="button">Add an object…<input id="objFile" type="file" accept=".stl,.glb" hidden></label></div>
+  </details>
+
+  <details>
+    <summary>View</summary>
+    <p class="hint" id="viewState"></p>
+    <div class="actions">
+      <button id="viewSave">Start from this view</button>
+      <button id="viewAuto">Automatic</button>
+    </div>
+    <label>Size on arrival
+      <select id="fScale">
+        <option value="0.06">bench — 1 Å is 6 cm</option>
+        <option value="0.25">room — 1 Å is 25 cm</option>
+        <option value="1">full — 1 Å is 1 m</option>
+      </select>
+    </label>
+    <label>Playback speed
+      <select id="fSpeed">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option>
+        <option value="2">2×</option><option value="4">4×</option>
+      </select>
+    </label>
+    <label>Background
+      <select id="fBgPreset">
+        <option value="studio">Studio grey</option>
+        <option value="white">White</option>
+        <option value="black">Black</option>
+        <option value="sky">Gradient, white to blue</option>
+        <option value="custom">Custom</option>
+      </select>
+    </label>
+    <div class="inline">
+      <label class="short">Top<input id="fBackground" type="color"></label>
+      <label class="short">Bottom<input id="fBackground2" type="color"></label>
+      <label class="check"><input id="fGradient" type="checkbox">Gradient</label>
+    </div>
+  </details>
+
+  <details id="exportSection">
+    <summary>Export and delete</summary>
+    <p class="hint">A single HTML file with the trajectory inside, for a kiosk or a static host. Only the
+       authors of a scene, who may edit it, can export it.</p>
+    <div class="actions"><button id="download">Download standalone page</button></div>
+    <div class="actions"><button id="remove" class="danger" hidden>Delete this scene…</button></div>
+  </details>
+</aside>
+
+<dialog id="importDlg" class="sheet">
+  <form method="dialog">
+    <h2 id="importTitle">New scene</h2>
+    <p class="hint">Choose a trajectory: XYZ (plain or extended), a VASP <code>XDATCAR</code>, <code>POSCAR</code> or
+       <code>CONTCAR</code>, a LAMMPS dump, a CIF, a Quantum ESPRESSO pw.x input or output, or a WIEN2k
+       <code>.struct</code>. A single structure works too, as a one-frame trajectory. It is converted
+       in your browser; only the compact result is uploaded. A scene exported from Blender
+       (<code>meta.json</code> or <code>scene.json</code> with its <code>.bin</code>) works too.</p>
+    <p class="hint">Many structures at once: choose several files, a folder or a <code>.zip</code>, and they are
+       set on a grid, each with a name tag.</p>
+    <label class="drop" id="drop">
+      <input id="files" type="file" multiple>
+      <svg class="up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+      <span id="dropText">Drop a file here, or click to choose</span>
+      <span class="formats">.xyz · .extxyz · XDATCAR · POSCAR · .lammpstrj · dump.* · .cif · .pwi/.pwo · .struct · .zip</span>
+    </label>
+    <p class="pickfolder"><label class="link">or choose a folder<input id="folder" type="file" webkitdirectory hidden></label></p>
+    <label class="check" id="splitRow" hidden><input id="split" type="checkbox">Each frame is a separate structure
+      (a data set, as ASE writes one), not the steps of one trajectory</label>
+    <fieldset class="setopts" id="setOptions" hidden>
+      <legend>Grid of structures</legend>
+      <div class="gridopts">
+      <label class="short">Per row<input id="iPerRow" type="number" min="1" step="1" placeholder="auto"></label>
+      <label class="wide">Spacing
+        <select id="iMode">
+          <option value="edge">gap between the boxes</option>
+          <option value="centre">from centre to centre</option>
+        </select>
+      </label>
+      <label class="short"><span id="iDxText">Gap across</span> (Å)<input id="iDx" type="number" min="0" step="0.5" value="6"></label>
+      <label class="short"><span id="iDzText">Gap between rows</span> (Å)<input id="iDz" type="number" min="0" step="0.5" value="6"></label>
+      <label class="check wide"><input id="iTags" type="checkbox">A name tag under each structure, with its file name</label>
+    </div>
+    </fieldset>
+    <p class="hint" id="importStatus" hidden></p>
+    <div class="inline" id="xyzOptions">
+      <label class="short">Keep 1 frame in<input id="stride" type="number" min="1" step="1" value="1"></label>
+      <label class="short">From frame<input id="first" type="number" min="1" step="1" placeholder="1"></label>
+      <label class="short">To frame<input id="last" type="number" min="1" step="1" placeholder="last"></label>
+      <label class="short">Up axis
+        <select id="up"><option value="z">Z</option><option value="y">Y</option></select>
+      </label>
+      <label class="wide" id="namingField">Atom labels
+        <select id="naming">
+          <option value="auto">detect automatically</option>
+          <option value="elements">element symbols (Ca is calcium)</option>
+          <option value="names">PDB atom names (CA is a carbon)</option>
+        </select>
+      </label>
+      <label class="wide" id="typesField" hidden>LAMMPS types
+        <input id="types" type="text" placeholder="1=Zn 2=O 3=H, or Zn O H"
+               title="The element of each atom type. Not needed when the dump has an element column.">
+      </label>
+    </div>
+    <progress id="progress" max="1" value="0" hidden></progress>
+    <p class="error" id="importError" hidden></p>
+    <div class="actions">
+      <a class="button" id="importBack" href="/">Back to the gallery</a>
+      <button type="button" id="importCancel" hidden>Cancel</button>
+      <button type="submit" class="primary" id="importGo" disabled>Import</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="/js/editor.js"></script>
+</body>
+</html>

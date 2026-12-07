@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Render lab — Atomistic Hub</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/hub.css">
+<link rel="stylesheet" href="/lab.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body class="lab">
+<canvas id="cv"></canvas>
+
+<div id="hud" class="panel">
+  <div class="eyebrow">Render lab · new engine</div>
+  <h1 id="title">Loading…</h1>
+  <div class="sub" id="subtitle"></div>
+  <div id="bar"><div id="barfill"></div></div>
+  <div id="perf" class="perf"></div>
+  <div class="keys">
+    <b>drag</b><span>orbit</span>
+    <b>right-drag</b><span>pan</span>
+    <b>wheel</b><span>zoom</span>
+    <b>space</b><span>play / pause</span>
+  </div>
+</div>
+
+<aside id="controls" class="panel">
+  <header>
+    <span class="brand">Render lab</span>
+    <a id="compare" class="button" target="_blank" rel="noopener">Current viewer ↗</a>
+  </header>
+  <p class="hint">A test bed for the next renderer. The app itself is unchanged.</p>
+
+  <label>Scene<select id="pick"></select></label>
+
+  <fieldset>
+    <legend>Representation</legend>
+    <div class="seg" id="rep">
+      <button data-v="ball-and-stick">Ball &amp; stick</button>
+      <button data-v="licorice">Licorice</button>
+      <button data-v="spacefill">Space-filling</button>
+      <button data-v="scene">Scene look</button>
+    </div>
+    <label class="check"><input id="bonds" type="checkbox">Bonds, recomputed as atoms move</label>
+    <label class="check"><input id="metalBonds" type="checkbox">Include bonds to metals</label>
+    <label class="check"><input id="labels" type="checkbox">Scene labels</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Quality</legend>
+    <div class="seg" id="quality">
+      <button data-v="low">Low</button>
+      <button data-v="medium">Medium</button>
+      <button data-v="high">High</button>
+      <button data-v="ultra">Ultra</button>
+    </div>
+    <label class="check"><input id="adapt" type="checkbox">Lower quality by itself below 40 fps</label>
+    <p class="hint" id="adapted" hidden></p>
+    <label>Ambient occlusion<input id="ao" type="range" min="0" max="1.5" step="0.05"></label>
+    <label>Outlines<input id="outline" type="range" min="0" max="1" step="0.05"></label>
+    <label>Depth cue<input id="fog" type="range" min="0" max="1" step="0.05"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Look</legend>
+    <label>Lighting
+      <select id="env"><option value="studio">Studio softboxes</option><option value="room">Room</option><option value="hemisphere">Soft sky, no reflections</option></select>
+    </label>
+    <label>Tone mapping
+      <select id="tone"><option value="neutral">Neutral (true colours)</option><option value="agx">AgX (filmic)</option><option value="aces">ACES</option></select>
+    </label>
+    <label>Background
+      <select id="background"><option value="light">Light</option><option value="dark">Dark</option><option value="white">White</option></select>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Playback</legend>
+    <div class="inline">
+      <button id="play">Pause</button>
+      <label class="check"><input id="spin" type="checkbox">Turn slowly</label>
+    </div>
+    <label>Speed<input id="speed" type="range" min="0.1" max="4" step="0.1"></label>
+    <label>Step<input id="scrub" type="range" min="0" step="1"></label>
+  </fieldset>
+
+  <div class="actions">
+    <button id="shot">Save a picture</button>
+  </div>
+  <div id="vr"></div>
+</aside>
+
+<script type="module" src="/js/lab.js"></script>
+</body>
+</html>

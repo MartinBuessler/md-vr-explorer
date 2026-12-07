@@ -3,55 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zn/O₂ MD Explorer — dev</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Atomistic Hub</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/hub.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
+<body class="hub">
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="/">Atomistic Hub</a>
+    <nav aria-label="Site">
+      <a href="/about">About</a>
+      <a href="/library">Library</a>
+      <a href="/" aria-current="page">Gallery</a>
+      <a href="/guide">Guide</a>
+      <a id="manage" href="/manage" hidden>Members</a>
+      <span class="who" id="who"></span>
+      <button id="sign" class="navlink" hidden>Sign in</button>
+      <a class="button primary" id="new" href="/new">New scene</a>
+    </nav>
+  </header>
 
-<div id="hud" class="panel">
-  <div class="eyebrow">Molecular dynamics · 621 steps</div>
-  <h1>O₂ on a Zn(001) surface</h1>
-  <div class="sub">1113 atoms in water, three applied potentials</div>
-  <div class="cells">
-    <div class="cell"><b>−1.5 V</b><span>cathodic</span></div>
-    <div class="cell"><b>0 V</b><span>open circuit</span></div>
-    <div class="cell"><b>+2 V</b><span>anodic</span></div>
+  <section class="top">
+    <div class="intro">
+      <h1>Atomistic simulations you can walk through</h1>
+      <p class="lede">Open any scene in a browser or a VR headset. To add your own, upload a trajectory
+         (XYZ, VASP, LAMMPS, CIF, Quantum ESPRESSO or WIEN2k), set up the scene and share the link.</p>
+    </div>
+  </section>
+
+  <div class="finder" role="search">
+    <input id="q" type="search" placeholder="Search title, author, keywords, elements…" aria-label="Search scenes">
+    <select id="fVis" aria-label="Visibility" hidden><option value="">Public and private</option><option value="public">Public</option><option value="private">Private</option></select>
+    <select id="fFolder" aria-label="Folder" hidden></select>
+    <select id="fMethod" aria-label="Method"><option value="">Any method</option></select>
+    <select id="fCode" aria-label="Simulation code"><option value="">Any code</option></select>
+    <select id="fTopic" aria-label="Topic"><option value="">Any topic</option></select>
+    <span class="count" id="count"></span>
   </div>
-  <div id="bar"><div id="barfill"></div></div>
-  <div id="stat">loading trajectory…</div>
-  <div class="keys">
-    <b>W A S D</b><span>walk · <b>Q</b> <b>E</b> down / up</span>
-    <b>drag</b><span>look around</span>
-    <b>space</b><span>play / pause</span>
-    <b>1 2 3</b><span>bench · room · full scale</span>
-    <b>R</b><span>reset view</span>
-  </div>
+  <div class="elements" id="fElements" role="group" aria-label="Elements" hidden></div>
+
+  <!-- grey tiles hold the place of the scenes until the list arrives -->
+  <main id="grid" class="grid" aria-live="polite" aria-busy="true">
+    <div class="tile ghost" aria-hidden="true"><div class="blank"></div><div class="text"><span class="line"></span><span class="line short"></span></div></div>
+    <div class="tile ghost" aria-hidden="true"><div class="blank"></div><div class="text"><span class="line"></span><span class="line short"></span></div></div>
+    <div class="tile ghost" aria-hidden="true"><div class="blank"></div><div class="text"><span class="line"></span><span class="line short"></span></div></div>
+    <div class="tile ghost" aria-hidden="true"><div class="blank"></div><div class="text"><span class="line"></span><span class="line short"></span></div></div>
+    <div class="tile ghost" aria-hidden="true"><div class="blank"></div><div class="text"><span class="line"></span><span class="line short"></span></div></div>
+    <div class="tile ghost" aria-hidden="true"><div class="blank"></div><div class="text"><span class="line"></span><span class="line short"></span></div></div>
+    <div class="tile ghost" aria-hidden="true"><div class="blank"></div><div class="text"><span class="line"></span><span class="line short"></span></div></div>
+    <div class="tile ghost" aria-hidden="true"><div class="blank"></div><div class="text"><span class="line"></span><span class="line short"></span></div></div>
+  </main>
+  <p id="empty" class="empty" hidden></p>
+
+  <footer class="foot">
+    <span>Atomistic Hub</span>
+    <a href="/about">About</a>
+    <a href="/library">Library</a>
+    <a href="/guide">Guide</a>
+    <a href="/terms">Hosting terms</a>
+  </footer>
 </div>
-
-<div id="legend" class="panel"></div>
-<div id="note">Open in the Quest 3 browser and press <b>Enter VR</b> to walk through the cell at full scale.</div>
-<button id="enter" disabled>checking VR…</button>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script>if(!window.THREE){document.write('<scr'+'ipt src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"><\/scr'+'ipt>')}</script>
-<script src="app.js"></script>
-<script>
-/* dev mode: the trajectory is fetched from ../data/ so the source stays small and
-   diffable. `python tools/build.py` inlines the same data into the published page. */
-(async function(){
-  try{
-    const [meta, buf] = await Promise.all([
-      fetch('../data/meta.json').then(r => r.json()),
-      fetch('../data/positions.bin').then(r => r.arrayBuffer())
-    ]);
-    window.MDVR.boot(meta, new Int16Array(buf));
-  }catch(e){
-    document.getElementById('stat').textContent =
-      'could not load ../data/ — run tools/serve.py and open through http://localhost:8000 (' + e.message + ')';
-  }
-})();
-</script>
+<script type="module" src="/js/hub.js"></script>
 </body>
 </html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Atomistic Hub — walk through atomistic simulations in VR</title>
+<meta name="description" content="Upload a trajectory or structure (XYZ, VASP, LAMMPS, CIF, Quantum ESPRESSO or WIEN2k), set up the scene in your browser, and share one link that opens on any screen and in a VR headset. Nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Atomistic Hub — walk through your simulation">
+<meta property="og:description" content="Molecular dynamics, Monte Carlo and DFT structures you can walk through, in a browser or a VR headset. Upload a trajectory, set up the scene, share the link.">
+<meta property="og:image" content="https://md-vr-hub.web.app/img/og.jpg">
+<meta property="og:url" content="https://md-vr-hub.web.app/about">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/hub.css">
+<link rel="stylesheet" href="/about.css">
+</head>
+<body class="intro">
+
+<header class="bar">
+  <a class="brand" href="/about">Atomistic Hub</a>
+  <nav>
+    <a class="sect" href="#how">How it works</a>
+    <a class="sect" href="#vr">In VR</a>
+    <a href="/library">Library</a>
+    <a href="/">Gallery</a>
+    <a href="/guide">Guide</a>
+    <a class="button primary" href="/v/8em4pat5mn">Try the demo</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="pitch">
+      <p class="kicker">Atomistic simulations in virtual reality</p>
+      <h1>Walk through your simulation.</h1>
+      <p class="lede">Upload a trajectory from molecular dynamics, Monte Carlo or a DFT relaxation, set up
+         the scene in your browser, and share one link that opens on any screen and in a VR headset.
+         Nothing to install, no rendering queue.</p>
+      <div class="ctas">
+        <a class="button primary big" href="/v/8em4pat5mn">Open the demo</a>
+        <a class="button big" href="/">Browse the gallery</a>
+      </div>
+      <p class="fine">Works in Chrome, Edge, Firefox and Safari, and in the Meta Quest browser.</p>
+    </div>
+    <figure class="live">
+      <div class="frame">
+        <iframe src="/v/8em4pat5mn?embed" title="Live scene: O₂ on a Zn(001) surface in water"
+                allow="fullscreen; xr-spatial-tracking"></iframe>
+      </div>
+      <figcaption><span class="dot" aria-hidden="true"></span>Live, not a video: O₂ on Zn(001) in water at three
+        potentials, 1,113 atoms, 621 steps. Drag to orbit, scroll to zoom.</figcaption>
+    </figure>
+  </section>
+
+  <section class="numbers" aria-label="Capacity">
+    <div><b>3.3 M</b><span>atom positions per trajectory, for example 1,100 atoms over 3,000 frames</span></div>
+    <div><b>0.001 Å</b><span>stored precision across a 65 Å simulation cell</span></div>
+    <div><b>1 Å = 1 m</b><span>at full scale in VR; bench and room scale one key away</span></div>
+    <div><b>1 link</b><span>for desktop, phone and headset, or one HTML file to run offline</span></div>
+  </section>
+
+  <section id="how" class="block">
+    <h2>From file to headset in three steps</h2>
+    <ol class="steps">
+      <li>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V11m0 0-8 8m8-8 8 8"/><path d="M10 29v6a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4v-6"/></svg>
+        <h3>Upload</h3>
+        <p>Drop an XYZ, extended-XYZ, VASP, LAMMPS dump, CIF, Quantum ESPRESSO or WIEN2k file. It is converted in your
+           browser into a compact 16-bit form; the raw file never leaves your computer. PDB-style
+           atom names from VMD and scenes prepared in Blender are read too.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 15h16m8 0h4M10 24h6m8 0h14M10 33h20m8 0h0"/><circle cx="30" cy="15" r="4"/><circle cx="20" cy="24" r="4"/><circle cx="34" cy="33" r="4"/></svg>
+        <h3>Prepare</h3>
+        <p>Choose colour, size and material per element. Click atoms to highlight, hide or label
+           them, place text in the scene, set where visitors start, and line up several runs
+           side by side.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M21 27a7 7 0 0 0 10 0l6-6a7 7 0 0 0-10-10l-2 2"/><path d="M27 21a7 7 0 0 0-10 0l-6 6a7 7 0 0 0 10 10l2-2"/></svg>
+        <h3>Share</h3>
+        <p>Save and get a link. It opens in any browser, and a headset enters VR with one button.
+           Put it in a slide, a chat, or a QR code on your poster.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="block">
+    <h2>What it can do</h2>
+    <div class="features">
+      <article>
+        <h3>Walk through it</h3>
+        <p>At full scale an ångström is a metre: stand next to the metal slab and look up through
+           the water. Shrink it to a model on the table for the overview.</p>
+      </article>
+      <article>
+        <h3>Point at what matters</h3>
+        <p>Pick out the reacting molecule, hide the solvent, label a site. The selection travels
+           with the link, so everyone sees what you meant.</p>
+      </article>
+      <article>
+        <h3>Compare runs</h3>
+        <p>Put trajectories next to each other and play them together: three applied potentials,
+           two surfaces, before and after.</p>
+      </article>
+      <article>
+        <h3>Reads real files</h3>
+        <p>XYZ and extended XYZ, VASP XDATCAR and POSCAR, LAMMPS dumps (triclinic boxes too), CIF
+           (symmetry applied), Quantum ESPRESSO pw.x inputs and outputs, WIEN2k struct files. The simulation
+           cell is drawn when the file has one, and atoms that cross a periodic boundary reappear on
+           the far side instead of streaking across the cell.</p>
+      </article>
+      <article>
+        <h3>Draw it your way</h3>
+        <p>Spheres, ball and stick, sticks, coordination polyhedra as in VESTA, and water as a
+           transparent glass skin as in VMD's QuickSurf. Hydrogen bonds as dashed lines.</p>
+      </article>
+      <article>
+        <h3>Ask the atom</h3>
+        <p>Click any atom to see what it is and where it goes; highlight it or let the camera
+           follow it. In VR, point and pull the trigger.</p>
+      </article>
+      <article>
+        <h3>For posters and talks</h3>
+        <p>A QR code for every link, screenshots without the panels, and video recording of a
+           walk through the scene.</p>
+      </article>
+      <article>
+        <h3>Smooth at any frame count</h3>
+        <p>Atoms are drawn as instanced spheres, a handful of draw calls per scene, and positions
+           are interpolated between saved frames at the headset's refresh rate.</p>
+      </article>
+      <article>
+        <h3>Yours to control</h3>
+        <p>Scenes are private until you make them public. Only the authors of a scene can edit it,
+           and export it as a single HTML file for a kiosk or an offline talk.
+           The <a href="/guide">user guide</a> explains every setting.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="vr" class="block vr">
+    <div>
+      <h2>Made for the headset</h2>
+      <p>Open a scene link in the Meta Quest browser and press <b>Enter VR</b>. The trajectory plays
+         around you; a panel on your wrist shows the step, the speed and the scale.</p>
+      <p class="fine">Any browser with WebXR works. The hub is served over https, which headsets require.</p>
+    </div>
+    <table class="controls">
+      <caption class="sr">Headset controls</caption>
+      <tr><th scope="row">Left stick</th><td>glide through the scene</td></tr>
+      <tr><th scope="row">Right stick</th><td>snap-turn, rise and sink</td></tr>
+      <tr><th scope="row">Grip</th><td>grab the world and pull it past you</td></tr>
+      <tr><th scope="row">Both grips</th><td>pinch to resize</td></tr>
+      <tr><th scope="row">A · B</th><td>play or pause · change scale</td></tr>
+      <tr><th scope="row">X · Y</th><td>playback speed · back to the start</td></tr>
+    </table>
+  </section>
+
+  <section class="block">
+    <h2>On the hub</h2>
+    <p class="sub">Scenes the group has published. Open one in a browser, or on a headset. The
+       <a href="/library">library</a> collects published simulations, from the Lennard-Jones fluid to
+       ab initio metal–water interfaces.</p>
+    <div id="showcase" class="grid"></div>
+    <p id="showcaseEmpty" class="fine" hidden></p>
+  </section>
+
+  <section class="block">
+    <h2>Where it helps</h2>
+    <ul class="uses">
+      <li><b>Group meetings.</b> Send the link before the meeting, discuss the same frame after it.</li>
+      <li><b>Conference posters.</b> Bring a headset; let people step into the simulation behind the figure.</li>
+      <li><b>Teaching.</b> Students open the scene on their own laptops and explore it at their own pace.</li>
+      <li><b>Museums and outreach.</b> One offline HTML file runs a kiosk without a network.</li>
+    </ul>
+  </section>
+
+  <section class="close">
+    <h2>See it for yourself</h2>
+    <p>The demo runs in this browser now, and in VR on a Quest.</p>
+    <div class="ctas">
+      <a class="button primary big" href="/v/8em4pat5mn">Open the demo</a>
+      <a class="button big" href="/library">Explore the library</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Atomistic Hub</span>
+  <a href="/">Gallery</a>
+  <a href="/library">Library</a>
+  <a href="/guide">Guide</a>
+  <a href="/v/8em4pat5mn">Demo</a>
+  <span class="credit">Water splitting on Fe(110) uses published DFT paths by M. Brumovský and D. Tunega,
+    <a href="https://doi.org/10.5281/zenodo.17293091">Zenodo</a>, CC BY 4.0.</span>
+</footer>
+
+<script type="module" src="/js/about.js"></script>
+</body>
+</html>

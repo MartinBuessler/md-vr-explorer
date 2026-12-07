@@ -8,7 +8,7 @@
       "isBackground": true,
       "problemMatcher": [],
       "presentation": { "reveal": "always", "panel": "dedicated" },
-      "detail": "http://localhost:8000/src/index.html — localhost counts as secure, so VR works with a tethered headset"
+      "detail": "http://localhost:8000 — the site, talking to the live Firebase project; localhost counts as secure, so VR works with a tethered headset"
     },
     {
       "label": "Serve HTTPS (for the headset over Wi-Fi)",
@@ -20,26 +20,34 @@
       "detail": "Self-signed cert; the Quest will ask you to accept it once"
     },
     {
-      "label": "Build published page",
+      "label": "Test",
       "type": "shell",
-      "command": "python tools/build.py",
+      "command": "npm test",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": [],
+      "detail": "XYZ reader, quantisation and scene rules"
+    },
+    {
+      "label": "Build standalone page",
+      "type": "shell",
+      "command": "node tools/build.mjs",
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": [],
-      "detail": "Inlines CSS, JS and the trajectory into ./index.html (what GitHub Pages serves)"
+      "detail": "Inlines CSS, JS and data/scene.json's trajectory into ./index.html (what GitHub Pages serves)"
     },
     {
       "label": "Export trajectory from Blender",
       "type": "shell",
-      "command": "& '${config:mdvr.blender}' '${config:mdvr.blendFile}' --background --python tools/export_trajectory.py",
+      "command": "& '${config:mdvr.blender}' '${config:mdvr.blendFile}' --background --python tools/export_trajectory.py; node tools/upgrade_scene.mjs",
       "problemMatcher": [],
       "detail": "Set mdvr.blender and mdvr.blendFile in .vscode/settings.json, or just run the script from Blender's Scripting tab"
     },
     {
-      "label": "Build, then publish",
+      "label": "Deploy the hub",
       "type": "shell",
-      "command": "python tools/build.py; git add -A; git commit -m 'update trajectory'; git push",
+      "command": "npm test; if ($?) { npm run deploy }",
       "problemMatcher": [],
-      "detail": "Rebuild and push — the live page updates about a minute later"
+      "detail": "Runs the tests, then publishes src/ and firestore.rules to Firebase (https://md-vr-hub.web.app)"
     }
   ]
 }

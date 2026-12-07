@@ -5,7 +5,9 @@ Run it inside Blender — Scripting tab, or headless:
 
     blender Zn_O2_edited_evee.blend --background --python tools/export_trajectory.py
 
-It writes data/positions.bin and data/meta.json next to the project.
+It writes data/positions.bin and data/meta.json next to the project. Blender is
+optional these days: the hub imports an XYZ file directly. Use this when the look
+was prepared in Blender and should be carried over.
 
 How the scene is read
 ---------------------
@@ -158,7 +160,8 @@ def main():
 
     print(f"wrote {dest/'positions.bin'} ({len(q)*2/1e6:.2f} MB)")
     print(f"wrote {dest/'meta.json'}")
-    print("next: python tools/build.py")
+    print("next: drop both files on the hub's New scene dialog, or")
+    print("      node tools/upgrade_scene.mjs   to refresh data/scene.json")
 
 
 if __name__ == '__main__':

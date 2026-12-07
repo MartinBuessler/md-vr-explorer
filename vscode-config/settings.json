@@ -3,11 +3,12 @@
   "files.trimTrailingWhitespace": true,
   "editor.tabSize": 2,
   "[python]": { "editor.tabSize": 4 },
-  "files.associations": { "*.html": "html" },
+  "files.associations": { "*.html": "html", "firestore.rules": "plaintext" },
   "search.exclude": {
     "data/positions.bin": true,
     "index.html": true,
-    "certs": true
+    "certs": true,
+    ".firebase": true
   },
   "files.watcherExclude": { "**/data/positions.bin": true }
 }

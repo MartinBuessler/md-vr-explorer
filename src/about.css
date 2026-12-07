@@ -1,0 +1,88 @@
+/* the introduction page (/about). Colours and buttons come from style.css and hub.css */
+  body.intro{overflow:auto}
+  .intro main,.intro .bar,.intro .foot{max-width:1120px;margin:0 auto;padding-left:24px;padding-right:24px}
+  .intro h2{margin:0;font-size:clamp(22px,2.6vw,28px);font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+  .intro h3{margin:0;font-size:15px;font-weight:600}
+  .intro p{text-wrap:pretty}
+  .intro .fine{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+  .intro .button.big{padding:11px 20px;font-size:14px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:44px;align-items:center;
+        padding:36px 0 56px}
+  .kicker{font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;
+          color:var(--accent);margin:0 0 16px}
+  .hero h1{margin:0;font-size:clamp(36px,5.2vw,60px);line-height:1.04;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
+  .lede{font-size:clamp(16px,1.6vw,18px);line-height:1.55;color:var(--muted);margin:20px 0 0;max-width:46ch}
+  .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .live{margin:0}
+  .frame{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#cfd2d6;
+         border:1px solid var(--line);box-shadow:0 24px 60px #0f102033,0 2px 6px #0f10201a}
+  .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .live figcaption{display:flex;gap:9px;align-items:baseline;margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+  .dot{flex:none;width:8px;height:8px;border-radius:50%;background:#2fb86b;transform:translateY(-1px);
+       box-shadow:0 0 0 3px #2fb86b33;animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px #2fb86b14}}
+
+  /* ---------- numbers ---------- */
+  .numbers{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .numbers div{padding:24px 20px 26px 0}
+  .numbers div+div{padding-left:20px;border-left:1px solid var(--line)}
+  .numbers b{display:block;font:600 clamp(26px,3vw,34px)/1.1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:-.02em;
+             font-variant-numeric:tabular-nums;color:var(--ink)}
+  .numbers span{display:block;margin-top:8px;font-size:13px;line-height:1.45;color:var(--muted)}
+
+  /* ---------- sections ---------- */
+  .block{padding:72px 0 0}
+  .block>.sub{margin:10px 0 0;color:var(--muted);font-size:15px}
+  .steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:step}
+  .steps li{position:relative;padding:22px 22px 24px;border:1px solid var(--line);border-radius:12px;background:var(--panel);
+            counter-increment:step}
+  .steps li::after{content:counter(step);position:absolute;top:18px;right:20px;
+                   font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}
+  .steps svg{width:40px;height:40px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+             margin-bottom:14px}
+  .steps p,.features p{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--muted)}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 36px;margin-top:28px}
+  .features article{padding-top:16px;border-top:2px solid var(--accent)}
+
+  .vr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}
+  .vr p{font-size:15px;line-height:1.6;color:var(--muted);margin:14px 0 0;max-width:48ch}
+  .vr p b{color:var(--ink);font-weight:600}
+  .controls{width:100%;border-collapse:collapse;font-size:14px}
+  .controls th,.controls td{padding:11px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:baseline}
+  .controls th{width:38%;font:500 13px "IBM Plex Mono",ui-monospace,monospace;color:var(--ink)}
+  .controls td{color:var(--muted)}
+
+  .intro #showcase{margin-top:24px}
+  .intro .tile h2{font-size:14.5px;letter-spacing:0}
+  .uses{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px 36px}
+  .uses li{font-size:15px;line-height:1.55;color:var(--muted)}
+  .uses b{color:var(--ink);font-weight:600}
+
+  .close{margin:88px 0 0;padding:48px 32px;border-radius:16px;text-align:center;
+         background:linear-gradient(135deg,var(--accent-soft),transparent 70%),var(--panel);border:1px solid var(--line)}
+  .close p{margin:10px 0 0;color:var(--muted);font-size:15px}
+  .close .ctas{justify-content:center}
+
+
+  /* ---------- narrow screens ---------- */
+  @media (max-width:900px){
+    .hero,.vr{grid-template-columns:1fr;gap:32px}
+    .hero{padding-top:20px}
+    .numbers{grid-template-columns:repeat(2,1fr)}
+    .numbers div:nth-child(3){padding-left:0;border-left:0}
+    .numbers div:nth-child(n+3){border-top:1px solid var(--line)}
+    .steps,.features{grid-template-columns:1fr}
+    .uses{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    .intro main,.intro .bar,.intro .foot{padding-left:16px;padding-right:16px}
+    .numbers{grid-template-columns:1fr}
+    .numbers div,.numbers div+div{padding:18px 0;border-left:0}
+    .numbers div+div{border-top:1px solid var(--line)}
+    .close{padding:36px 20px}
+  }
+  @media (prefers-reduced-motion:reduce){.dot{animation:none}}

@@ -2,19 +2,20 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Open dev page in Chrome",
+      "name": "Open the hub locally in Chrome",
       "type": "chrome",
       "request": "launch",
-      "url": "http://localhost:8000/src/index.html",
-      "webRoot": "${workspaceFolder}",
+      "url": "http://localhost:8000/",
+      "webRoot": "${workspaceFolder}/src",
       "preLaunchTask": "Serve (localhost)"
     },
     {
-      "name": "Open built page in Chrome",
+      "name": "Open the demo viewer in Chrome",
       "type": "chrome",
       "request": "launch",
-      "url": "http://localhost:8000/index.html",
-      "webRoot": "${workspaceFolder}"
+      "url": "http://localhost:8000/viewer.html",
+      "webRoot": "${workspaceFolder}/src",
+      "preLaunchTask": "Serve (localhost)"
     }
   ]
 }

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Atomistic Hub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" class="panel">
+  <div class="eyebrow" id="eyebrow">Atomistic simulation</div>
+  <h1 id="title">Loading…</h1>
+  <div class="sub" id="subtitle"></div>
+  <div class="about" id="about"></div>
+  <div class="cells" id="cells"></div>
+  <div id="bar"><div id="barfill"></div></div>
+  <div id="stat">loading trajectory…</div>
+  <div class="keys">
+    <b>W A S D</b><span>walk · <b>Q</b> <b>E</b> down / up</span>
+    <b>drag</b><span>look around</span>
+    <b>space</b><span>play / pause</span>
+    <b>1 2 3</b><span>bench · room · full scale</span>
+    <b>R</b><span>reset view</span>
+  </div>
+</div>
+
+<div id="legend" class="panel"></div>
+<div id="note">Open in the Quest 3 browser and press <b>Enter VR</b> to walk through the cell at full scale.</div>
+<button id="enter" disabled>checking VR…</button>
+<a id="full" target="_top">Open full view ↗</a>
+
+<!--boot-->
+<script type="module">
+/* Which scene? /v/<id> comes from the hub's store. Otherwise it is a file on this
+   origin: ?scene=<url>, or the project's own data/ folder under tools/serve.py. */
+import { boot } from '/js/viewer.js';
+import { fetchScene } from '/js/lib/scene.js';
+
+const stat = document.getElementById('stat');
+/* ?embed: shown inside another page, so just the scene and a way out to the full view */
+if(new URLSearchParams(location.search).has('embed')){
+  document.body.classList.add('embed');
+  document.getElementById('full').href = location.pathname;
+}
+try{
+  const hub = /^\/v\/([a-z0-9]+)/.exec(location.pathname);
+  let loaded;
+  if(hub){
+    const { loadScene } = await import('/js/store.js');
+    loaded = await loadScene(hub[1], f => { stat.textContent = `loading trajectory… ${Math.round(f * 100)}%`; });
+  }else{
+    const url = new URL(new URLSearchParams(location.search).get('scene') || '/data/scene.json', location.href);
+    if(url.origin !== location.origin) throw new Error('scenes are only loaded from this site');
+    loaded = await fetchScene(url);
+  }
+  const { scene, buffers } = loaded;
+  if(scene.title) document.title = scene.title + ' — Atomistic Hub';
+  boot(scene, buffers);
+}catch(e){
+  document.getElementById('title').textContent = 'Scene not available';
+  stat.textContent = 'could not load the scene — ' + e.message;
+}
+</script>
+<!--/boot-->
+</body>
+</html>

@@ -1,0 +1,85 @@
+{
+  "hosting": {
+    "public": "src",
+    "ignore": [
+      "**/.*"
+    ],
+    "rewrites": [
+      {
+        "source": "/about",
+        "destination": "/about.html"
+      },
+      {
+        "source": "/library",
+        "destination": "/library.html"
+      },
+      {
+        "source": "/manage",
+        "destination": "/manage.html"
+      },
+      {
+        "source": "/terms",
+        "destination": "/terms.html"
+      },
+      {
+        "source": "/guide",
+        "destination": "/guide.html"
+      },
+      {
+        "source": "/lab",
+        "destination": "/lab.html"
+      },
+      {
+        "source": "/new",
+        "destination": "/edit.html"
+      },
+      {
+        "source": "/edit/**",
+        "destination": "/edit.html"
+      },
+      {
+        "source": "/v/**",
+        "destination": "/viewer.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "eur3",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
+  },
+  "emulators": {
+    "auth": {
+      "port": 9199
+    },
+    "firestore": {
+      "port": 8180
+    },
+    "ui": {
+      "enabled": false
+    },
+    "hub": {
+      "port": 4510
+    },
+    "logging": {
+      "port": 4610
+    }
+  }
+}

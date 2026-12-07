@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Library — Atomistic Hub</title>
+<meta name="description" content="A curated library of published molecular dynamics trajectories, from textbook models to ab initio interfaces, ready to explore in a browser or a VR headset.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Atomistic Hub library — published simulations you can walk through">
+<meta property="og:description" content="From the Lennard-Jones fluid to ab initio metal–water interfaces: published, openly licensed MD trajectories, ready for the browser and VR.">
+<meta property="og:image" content="https://md-vr-hub.web.app/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/hub.css">
+<link rel="stylesheet" href="/about.css">
+<link rel="stylesheet" href="/library.css">
+</head>
+<body class="intro">
+
+<header class="bar">
+  <a class="brand" href="/about">Atomistic Hub</a>
+  <nav>
+    <a href="/about">About</a>
+    <a href="/library" aria-current="page">Library</a>
+    <a href="/">Gallery</a>
+    <a class="button primary" href="/new">New scene</a>
+  </nav>
+</header>
+
+<main>
+  <section class="lib-head">
+    <p class="kicker">Library</p>
+    <h1>Published simulations, ready to walk through.</h1>
+    <p class="lede">A curated set of molecular dynamics trajectories, from textbook models to ab initio
+       interfaces. Every entry is published, openly licensed data, converted for the hub and nothing
+       re-simulated. Each one names its source, its licence and what was kept.</p>
+    <div class="lib-stats" id="stats" aria-label="Library in numbers"></div>
+  </section>
+
+  <nav class="lib-toc" id="toc" aria-label="Categories"></nav>
+  <div id="sections"></div>
+  <p id="libError" class="fine" hidden></p>
+
+  <section class="block lib-method">
+    <h2>How the library is built</h2>
+    <div class="cols">
+      <p><b>Only published data.</b> Trajectories come from open repositories and databases:
+         Zenodo, MDDB / MDposit, the ElectroFace dataset, mdshare, MD17 and the test suites of
+         chemfiles and MDAnalysis. Nothing in the library was simulated for it.</p>
+      <p><b>Converted, not changed.</b> Each trajectory is read in its original format and written as
+         XYZ. Where a run is long, frames are kept at an even interval, which the entry states; where
+         the source removed the solvent, so does the scene. Positions are not altered.</p>
+      <p><b>Cite the source.</b> Every scene carries its citation and licence in its description. If
+         you use one in a talk or a paper, cite the work it comes from.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Atomistic Hub</span>
+  <a href="/about">About</a>
+  <a href="/">Gallery</a>
+  <span class="credit">Library entries remain the work of their authors and are shown under the licences listed with each one.</span>
+</footer>
+
+<script type="module" src="/js/library.js"></script>
+</body>
+</html>

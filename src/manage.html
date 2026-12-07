@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Members and folders — Atomistic Hub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/hub.css">
+</head>
+<body class="hub manage">
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="/">Atomistic Hub</a>
+    <nav aria-label="Site">
+      <a href="/about">About</a>
+      <a href="/library">Library</a>
+      <a href="/">Gallery</a>
+      <a href="/manage" aria-current="page">Members</a>
+      <span class="who" id="who"></span>
+      <button id="sign" class="navlink">Sign out</button>
+    </nav>
+  </header>
+
+  <section class="top">
+    <div class="intro">
+      <h1>Members and folders</h1>
+      <p class="lede">Who may upload, and which project folders they share. Members can edit their own
+         scenes and every scene in the folders they belong to.</p>
+    </div>
+  </section>
+  <p id="notice" class="notice" hidden></p>
+
+  <section id="requestsBox" class="block" hidden>
+    <h2>Asking to join</h2>
+    <p class="hint">People who signed in and are not members yet. Approving lets them upload.</p>
+    <div id="requests" class="rows"></div>
+  </section>
+
+  <section class="block">
+    <h2>Folders</h2>
+    <p class="hint">One folder per project. The person who creates a folder manages its members.</p>
+    <form id="newFolder" class="inline">
+      <label class="grow">New folder<input id="folderName" maxlength="80" placeholder="e.g. ZnO photocatalysis" required></label>
+      <button class="primary">Create</button>
+    </form>
+    <div id="folders" class="rows"></div>
+  </section>
+
+  <section class="block">
+    <h2>Members</h2>
+    <div id="members" class="rows"></div>
+  </section>
+
+  <section id="legacyBox" class="block" hidden>
+    <h2>Scenes without an owner</h2>
+    <p class="hint">Scenes uploaded with the old group password belong to no one, so only the admin can
+       edit them. Take them over, and put them in a folder to share them again.</p>
+    <form id="adopt" class="inline">
+      <label class="grow">Into folder<select id="adoptFolder"></select></label>
+      <button class="primary">Take over all</button>
+    </form>
+    <div id="legacy" class="rows"></div>
+  </section>
+
+  <section id="unlabelledBox" class="block" hidden>
+    <h2>Scenes without element labels</h2>
+    <p class="hint">The gallery's element filter reads the elements from each scene's entry, which
+       scenes saved before the filter existed do not have. Reading them from the scenes takes a moment.</p>
+    <p><button class="primary" id="label">Label <span id="unlabelledCount"></span></button></p>
+  </section>
+</div>
+<script type="module" src="/js/manage.js"></script>
+</body>
+</html>

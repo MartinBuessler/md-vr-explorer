@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use Atomistic Hub in your work, please cite it as below."
+title: "Atomistic Hub: sharing atomistic simulations as scenes to walk through, from the web browser to virtual reality"
+type: software
+license: LicenseRef-PolyForm-Noncommercial-1.0.0
+repository-code: "https://github.com/MartinBuessler/md-vr-explorer"
+url: "https://md-vr-hub.web.app"
+authors:
+  - given-names: Andreas
+    family-names: Kretschmer
+    affiliation: "Applied Interface Physics, Institute of Applied Physics, TU Wien"
+  - given-names: Martin
+    family-names: Buessler
+    affiliation: "Applied Interface Physics, Institute of Applied Physics, TU Wien"
+  - given-names: Alper Tunga
+    family-names: Celebi
+    affiliation: "Applied Interface Physics, Institute of Applied Physics, TU Wien"
+  - given-names: Julian
+    family-names: Pichler
+    affiliation: "Applied Interface Physics, Institute of Applied Physics, TU Wien"
+  - given-names: Florian
+    family-names: Altmann
+    affiliation: "Applied Interface Physics, Institute of Applied Physics, TU Wien"
+  - given-names: Markus
+    family-names: Valtiner
+    affiliation: "Applied Interface Physics, Institute of Applied Physics, TU Wien"
+keywords:
+  - atomistic simulation
+  - molecular dynamics
+  - visualisation
+  - virtual reality
+  - WebXR

@@ -1,0 +1,126 @@
+rules_version = '2';
+
+// Who may read and write the hub's data.
+//
+//   members/{uid}              a group member: email, name, role ('admin' or 'member'), and
+//                              maxMB when the admin raised the member's upload limit
+//   requests/{uid}             someone who signed in and asks to become a member
+//   folders/{id}               a project folder: name, owner, members (uids)
+//   scenes/{id}                the gallery entry: title, owner, folder, state, licence, keywords, thumbnail
+//   scenes/{id}/files/scene    the scene document, as JSON text
+//   scenes/{id}/traj/{chunk}   a trajectory buffer or a 3D object (STL, glTF), cut into pieces
+//                              under Firestore's 1 MB limit
+//
+// Anyone may sign in (Google or email and password), but only members can upload.
+// The admin is recognised by a verified email and may add members. A scene can be
+// edited by its owner, by the members of its folder, and by an admin.
+//
+// state 'listed' is a public scene: in the gallery, and only under CC BY 4.0 (an
+// admin may list published third-party data under its own licence, as the library
+// does). state 'unlisted' is a private scene: out of the gallery, but whoever has the
+// link may view it. state 'deleted' hides it; deleting is a state, so it can be undone.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function memberDoc() { return /databases/$(database)/documents/members/$(uid()); }
+    function isAdmin() {
+      return signedIn() && (
+        (request.auth.token.email == 'buessler.martin@protonmail.com' && request.auth.token.email_verified == true)
+        || (exists(memberDoc()) && get(memberDoc()).data.role == 'admin'));
+    }
+    function isMember() { return signedIn() && (exists(memberDoc()) || isAdmin()); }
+
+    function inFolder(fid) {
+      return fid is string && fid != ''
+        && exists(/databases/$(database)/documents/folders/$(fid))
+        && uid() in get(/databases/$(database)/documents/folders/$(fid)).data.members;
+    }
+    // may this person change a scene whose entry holds `data`?
+    function canEdit(data) {
+      return isAdmin() || (isMember() && (data.get('owner', '') == uid() || inFolder(data.get('folder', ''))));
+    }
+    function sceneDoc(id) { return get(/databases/$(database)/documents/scenes/$(id)); }
+    function sceneExists(id) { return exists(/databases/$(database)/documents/scenes/$(id)); }
+
+    match /members/{member} {
+      allow read: if isMember() || (signedIn() && member == uid());
+      // the admin adds members; the admin may also create their own record on first sign-in
+      allow create, update: if isAdmin()
+        && request.resource.data.role in ['admin', 'member']
+        && request.resource.data.email is string
+        // the upload limit is the editor's (src/js/hub-config.js); these rules only bound it
+        // by what a buffer can hold: at most 1000 pieces of 0.9 MB, see /traj below
+        && request.resource.data.get('maxMB', 20) is number
+        && request.resource.data.get('maxMB', 20) >= 1 && request.resource.data.get('maxMB', 20) <= 900;
+      allow delete: if isAdmin() && member != uid();
+    }
+
+    match /requests/{who} {
+      allow read: if isAdmin() || (signedIn() && who == uid());
+      allow create, update: if signedIn() && who == uid()
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120;
+      allow delete: if isAdmin() || (signedIn() && who == uid());
+    }
+
+    match /folders/{folder} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.owner == uid()
+        && uid() in request.resource.data.members
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80;
+      // the folder's owner manages it; ownership itself only moves through an admin
+      allow update: if isAdmin() || (isMember() && resource.data.owner == uid()
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80);
+      allow delete: if isAdmin() || (isMember() && resource.data.owner == uid());
+    }
+
+    function validEntry(d) {
+      return d.state in ['listed', 'unlisted', 'deleted']
+        && d.title is string && d.title.size() <= 200
+        && d.author is string && d.author.size() <= 120
+        && d.thumb is string && d.thumb.size() <= 200000
+        && d.get('folder', '') is string
+        && (d.state != 'listed' || d.get('licence', '') == 'CC-BY-4.0' || isAdmin());
+    }
+
+    match /scenes/{id} {
+      // a private scene is still open to whoever has its link; only a deleted one is not
+      allow get: if resource.data.state != 'deleted' || canEdit(resource.data);
+      // the gallery: everyone sees public scenes, members see every scene that is not deleted
+      allow list: if resource.data.state == 'listed' || isMember();
+      allow create: if isMember() && validEntry(request.resource.data)
+        && request.resource.data.owner == uid()
+        && (request.resource.data.get('folder', '') == '' || inFolder(request.resource.data.folder) || isAdmin());
+      allow update: if canEdit(resource.data) && validEntry(request.resource.data)
+        && (request.resource.data.get('owner', '') == resource.data.get('owner', '') || isAdmin())
+        && (request.resource.data.get('folder', '') == resource.data.get('folder', '')
+            || request.resource.data.get('folder', '') == ''
+            || inFolder(request.resource.data.get('folder', '')) || isAdmin());
+      allow delete: if false;
+
+      // the files follow the entry, which therefore has to be written first
+      match /files/{name} {
+        allow read: if !sceneExists(id) ? false
+          : (sceneDoc(id).data.state != 'deleted' || canEdit(sceneDoc(id).data));
+        allow write: if name == 'scene' && sceneExists(id) && canEdit(sceneDoc(id).data)
+          && request.resource.data.json is string && request.resource.data.json.size() <= 900000;
+      }
+
+      match /traj/{chunk} {
+        allow read: if !sceneExists(id) ? false
+          : (sceneDoc(id).data.state != 'deleted' || canEdit(sceneDoc(id).data));
+        allow create, update: if sceneExists(id) && canEdit(sceneDoc(id).data)
+          && (chunk.matches('^traj-[a-z0-9]{1,16}[.]bin[.][0-9]{1,3}$')
+              || chunk.matches('^obj-[a-z0-9]{1,16}[.](stl|glb)[.][0-9]{1,3}$'))
+          && request.resource.data.bytes is bytes && request.resource.data.bytes.size() <= 1000000;
+        allow delete: if false;
+      }
+    }
+  }
+}

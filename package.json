@@ -1,0 +1,10 @@
+{
+  "name": "atomistic-hub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "dev": "python tools/serve.py",
+    "deploy": "firebase deploy"
+  }
+}

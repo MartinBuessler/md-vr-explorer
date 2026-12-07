@@ -1,5 +1,6 @@
 certs/
 node_modules/
+.firebase/
 __pycache__/
 *.pyc
 .DS_Store
@@ -8,3 +9,9 @@ __pycache__/
 # needs, and GitHub Pages serves the built page from the repo root.
 # If it ever gets too heavy, ignore it here and keep it outside git instead.
 # data/positions.bin
+
+# local and generated files
+firestore-debug.log
+*.log
+.claude/
+.impeccable/

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>User guide — Atomistic Hub</title>
+<meta name="description" content="How to import a trajectory into the Atomistic Hub, set up the scene, choose what is drawn and how, and share it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/hub.css">
+</head>
+<body class="hub guide">
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="/">Atomistic Hub</a>
+    <nav aria-label="Site">
+      <a href="/about">About</a>
+      <a href="/library">Library</a>
+      <a href="/">Gallery</a>
+      <a href="/guide" aria-current="page">Guide</a>
+    </nav>
+  </header>
+
+  <section class="top">
+    <div class="intro">
+      <h1>User guide</h1>
+      <p class="lede">How to turn a trajectory into a scene, what every setting of the editor does, and how
+         visitors move through it. Every value below is a default: the author of a scene can change it.</p>
+    </div>
+  </section>
+
+  <article class="prose">
+    <nav aria-label="Contents">
+      <p><a href="#import">Importing</a> · <a href="#elements">Correcting an element</a> ·
+         <a href="#rules">Style rules</a> · <a href="#representations">Representations</a> ·
+         <a href="#geometry">Geometry</a> · <a href="#labels">Labels</a> · <a href="#grid">Grid of structures</a> ·
+         <a href="#views">Views and modes</a> · <a href="#sharing">Private and public</a> ·
+         <a href="#export">Export</a> · <a href="#size">Size limit</a></p>
+    </nav>
+
+    <h2 id="import">Importing</h2>
+    <p>Press <b>New scene</b> in the gallery and drop a file. It is converted in your browser; only the
+       compact result is uploaded, never the raw file. A single structure works too, as a trajectory of
+       one frame.</p>
+    <ul>
+      <li><b>Keep 1 frame in</b> N keeps every Nth frame, to make a long trajectory smaller.</li>
+      <li><b>From frame</b> and <b>To frame</b> keep a part of it.</li>
+      <li><b>Up axis</b> says which axis of the simulation points up in the scene: Z (the usual case) or Y.</li>
+      <li><b>Atom labels</b> (XYZ and CIF): element symbols, or PDB atom names as VMD writes them (CA is a carbon).</li>
+      <li><b>LAMMPS types</b> (LAMMPS dumps only): the element of each atom type, e.g. <code>1=Zn 2=O 3=H</code>,
+          when the dump has no element column.</li>
+      <li>Several files, a folder or a <code>.zip</code> make a <a href="#grid">grid of structures</a>. An XYZ
+          file whose frames are separate structures (a data set) can be split the same way.</li>
+    </ul>
+    <p>Every frame must hold the same atoms in the same order. The positions are stored as 16-bit integers
+       across the range each axis covers: about 0.001 Å across a 65 Å cell.</p>
+
+    <!-- FORMATS -->
+    <h3 id="formats">Formats</h3>
+    <p>The <b>name of the file</b> decides the format whenever it names one, and always wins over the content.
+       Only a generic name (<code>.in</code>, <code>.out</code>, <code>.log</code>, <code>.txt</code>,
+       <code>.dat</code>, or no extension) lets the first lines decide. Rename a file if it is read as the
+       wrong format.</p>
+    <ul>
+      <li><b>XYZ</b>, plain or extended (<code>.xyz</code>, <code>.extxyz</code>): element symbols, atomic
+          numbers, labels such as Zn1, or PDB atom names. The <code>Lattice</code> and <code>Origin</code> of
+          extended XYZ give the cell.</li>
+      <li><b>VASP</b> <code>XDATCAR</code>, <code>POSCAR</code>, <code>CONTCAR</code> or <code>*.vasp</code>:
+          fractional coordinates turned into Å with the cell. A POSCAR or CONTCAR is one structure; selective
+          dynamics and velocities are ignored.</li>
+      <li><b>LAMMPS</b> text dumps (<code>.lammpstrj</code>, <code>.lammpsdump</code>, <code>.dump</code>,
+          <code>dump.*</code>): styles atom and custom, sorted by atom id, orthogonal or triclinic boxes. The
+          element comes from an <code>element</code> column or from <b>LAMMPS types</b>.</li>
+      <li><b>CIF</b> (<code>.cif</code>, <code>.mmcif</code>), e.g. from the COD or a diffraction study: the
+          symmetry operations are applied to build the whole unit cell, and atoms that land on the same site
+          are kept once. Partly occupied sites are drawn as whole atoms, with a warning. Several data blocks
+          with the same atoms become frames. mmCIF/PDBx files are read with their models as frames.</li>
+      <li><b>Quantum ESPRESSO</b> pw.x input (<code>.pwi</code>, or <code>.in</code> starting with
+          <code>&amp;control</code>): every ibrav, with <code>CELL_PARAMETERS</code> and
+          <code>ATOMIC_POSITIONS</code> in any unit except <code>crystal_sg</code>. pw.x output
+          (<code>.pwo</code>, or <code>.out</code>/<code>.log</code> saying <i>Program PWSCF</i>): the
+          starting structure, then every step of a relax, vc-relax or md run. For vc-relax the cell drawn is
+          that of the last frame kept.</li>
+      <li><b>WIEN2k</b> <code>case.struct</code>: lattice types P, H, R, F, B and C, the centred lattices
+          expanded to their conventional cell; lengths in bohr turned into Å.</li>
+      <li>A <b>prepared scene</b> (a <code>.json</code> with its <code>.bin</code> buffers), e.g. from the
+          Blender export script.</li>
+    </ul>
+    <!-- /FORMATS -->
+
+    <h2 id="elements">Correcting an element</h2>
+    <p>Under <b>Trajectories</b>, each trajectory lists the elements the importer found, with the number of
+       atoms of each. If one is wrong, for example a label read as calcium that is a carbon, or a LAMMPS type
+       given the wrong element, choose the right element from its menu. The atoms then take the defaults of
+       the new element (colour, radius, covalent radius for bonds), and the style rules are applied on top.
+       To undo it, choose the element that was read at first, which the list shows as “read as”. For a set of
+       many structures, one list changes the element in all of them.</p>
+
+    <h2 id="rules">Style rules and their order</h2>
+    <p>How each atom looks is worked out in two steps:</p>
+    <ol>
+      <li>It starts from the defaults of its element: colour (Jmol palette), radius, material.</li>
+      <li>The rules under <b>Atoms</b> are applied in their order. A rule matches an element, or atoms you
+          picked by number, in one trajectory or all of them. Each rule sets only what it gives (a colour, a
+          radius, a representation, hidden or shown), and a later rule overwrites what an earlier one set.</li>
+    </ol>
+    <p>Every element gets a rule of its own, placed before the others. Click atoms in the scene to select
+       them (Shift-click adds more), then <b>Highlight</b> or <b>Hide</b> makes a new rule for them, placed
+       last so that it wins. <b>More</b> unfolds a rule; <b>Back to the element default</b> undoes changes to
+       an element's rule. The legend shows the name of each rule that sets a look.</p>
+
+    <h2 id="representations">Representations</h2>
+    <p>Each rule chooses how its atoms are drawn (<b>Drawn as</b>):</p>
+    <ul>
+      <li><b>Spheres</b>: one sphere per atom, of the rule's radius.</li>
+      <li><b>Ball and stick</b>: smaller balls (0.42 × the radius) joined by thin sticks (0.11 Å), each half in
+          the colour of its atom.</li>
+      <li><b>Sticks (licorice)</b>: bonds and atoms as sticks of 0.2 Å.</li>
+      <li><b>Smooth surface</b>: a transparent skin around the atoms, as VMD's QuickSurf draws it, tinted by the
+          atoms under it. <b>Opacity</b> sets how much it hides, <b>Smoothness</b> how much it blurs the atoms
+          into one another, <b>Detail</b> how fine the grid is (fine is slow for big systems). Atoms of rules
+          with the same settings form one skin.</li>
+      <li><b>Coordination polyhedra</b>: around each atom of the rule, the polyhedron whose corners are the
+          atoms of the chosen element (<b>Around them, the atoms of</b>) closer than a distance. Leave
+          <b>Closer than</b> empty to use the <a href="#geometry">polyhedron factor</a>. A centre needs four
+          such neighbours to get a polyhedron.</li>
+    </ul>
+    <p>Bonds join only atoms drawn as ball and stick or sticks. They are found again at every saved frame,
+       and follow the atoms smoothly in between.</p>
+
+    <h2 id="geometry">Geometry</h2>
+    <p>The section <b>Geometry</b> of the editor holds the thresholds that decide what is a bond, a hydrogen
+       bond or a polyhedron. Each starts at its default; <b>Back to the defaults</b> restores them all.</p>
+    <ul>
+      <li><b>Bond factor</b> (default 1.2): two atoms are bonded when they are closer than this × the sum of
+          their covalent radii. Raising it adds longer bonds, such as stretched ones in a reaction, but also
+          sticks between atoms that are merely close. Lowering it keeps only the short, certain bonds.</li>
+      <li><b>Bonds between metal atoms</b> (default off): with it off, metals bond only to non-metals (Fe–O,
+          not Fe–Fe), so that a metal slab does not turn into a cage of sticks that hides what happens on it.
+          Switched on, two metals, the same or different, bond by the same rule as any other pair (bond
+          factor × the sum of their radii). Draw the metal as ball and stick to see its lattice.</li>
+      <li><b>Hydrogen bonds</b> (default off) are drawn as dashed lines from H to A, for D–H···A where D, the
+          atom the hydrogen is bonded to, and A are among the donors and acceptors.</li>
+      <li><b>Max. H···A</b> (default 2.5 Å): the longest distance from the hydrogen to the acceptor that
+          counts. Raising it adds longer, weaker hydrogen bonds; lowering it keeps the short, strong ones.</li>
+      <li><b>Min. angle</b> at H (default 120°): the angle D–H···A must be wider than this. Raising it keeps
+          only nearly straight hydrogen bonds; lowering it admits bent ones.</li>
+      <li><b>Donors and acceptors</b> (default N, O and F): the elements that may give or take a hydrogen bond.
+          Any element of the scene can be added, for example Cl or S.</li>
+      <li><b>Polyhedron factor</b> (default 1.3): a polyhedron's corners are the chosen atoms closer than this
+          × the sum of the covalent radii of centre and corner. Raising it takes in more distant neighbours,
+          so polyhedra grow and gain corners; lowering it leaves fewer, and centres with fewer than four lose
+          their polyhedron. A distance given in the rule itself (<b>Closer than</b>) takes precedence.</li>
+    </ul>
+    <p>Bonds are worked out from the positions in each frame, so they break and form as the atoms move. A bond
+       stretched across the cell, because one of its atoms was wrapped to the far side of a periodic boundary,
+       is not drawn.</p>
+
+    <h2 id="labels">Labels</h2>
+    <p>Under <b>Labels</b>, <b>Add a label</b> places a text above the middle of the structure. Set its text and
+       size, type its position in Å, or press <b>Move in the scene</b> and drag the arrows. To label an atom,
+       select it and press <b>Label</b>: the label is placed just above it, named after its element. Labels
+       always face the visitor.</p>
+
+    <h2 id="grid">Grid of structures</h2>
+    <p>Several trajectories are set on a grid on the floor, in their order, rows running from the front to the
+       back. <b>Per row</b> sets the number of structures in a row (empty for a square). <b>Spacing</b> is
+       either a gap between the boxes, the columns as wide as their widest structure so that structures of any
+       size never overlap, or a distance from centre to centre, for structures of similar size. A name tag under
+       each structure shows its name, which you can change under <b>Trajectories</b>. <b>Arrange on the grid</b>
+       applies it again after a change. Each trajectory can also be moved (<b>Offset</b>) and turned
+       (<b>Rotation</b>) by hand.</p>
+
+    <h2 id="views">Views and modes</h2>
+    <p>In a browser, on a desktop or a phone, the visitor starts orbiting around the whole structure. In a VR
+       headset, the visitor walks. Under <b>View</b>, <b>Start from this view</b> saves where you are and how
+       you look: orbiting (in perspective or orthographic projection) or walking. A saved walking view makes
+       browsers start walking too. <b>Automatic</b> goes back to the defaults. <b>Size on arrival</b> sets the
+       scale: bench (1 Å is 6 cm), room (1 Å is 25 cm) or full (1 Å is 1 m).</p>
+    <h3>On a desktop</h3>
+    <ul>
+      <li>Orbiting: drag to orbit, right-drag or Shift-drag to pan, the wheel to zoom. Numpad 1, 3 and 7 look
+          from the front, the side and the top (with Ctrl from the opposite side); P or numpad 5 switches to
+          orthographic projection; R frames everything.</li>
+      <li>Walking: W A S D to walk, Q and E down and up, drag to look around, Shift to go faster, R back to the
+          start.</li>
+      <li>Always: O switches between orbiting and walking, space plays and pauses, ← and → step one frame,
+          1 2 3 change the scale, H hides the panels for screenshots, and a click on an atom says what it is.</li>
+    </ul>
+    <h3>On a phone or tablet</h3>
+    <p>One finger drags to orbit, two fingers pinch to zoom and drag to pan. A tap on an atom says what it is.</p>
+    <h3>In a VR headset</h3>
+    <p>Press <b>Enter VR</b>. The left stick walks, the right stick turns and moves up and down. A grip drags the
+       scene, both grips resize it. A plays and pauses, B changes the scale, X the speed, Y goes back to the
+       start. Point at an atom and pull the trigger to see what it is on the wrist panel.</p>
+
+    <h2 id="sharing">Private and public</h2>
+    <p>A <b>private</b> scene is out of the gallery; whoever has its link can view it. A <b>public</b> scene is
+       listed in the gallery and its search, and is shared under
+       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: anyone may reuse it if they credit
+       the author. Making a scene public needs the licence box ticked, a method and at least one topic under
+       <b>Keywords</b>. A scene in a <b>folder</b> can be edited by the folder's members; otherwise only by its
+       owner and the administrator. See also the <a href="/terms">hosting terms</a>.</p>
+
+    <h2 id="export">Export</h2>
+    <p>The authors of a scene, that is, the people allowed to edit it, can export it as one HTML file under
+       <b>Export and delete</b>. The file holds the scene and its trajectories and opens in a browser without
+       the hub, for a kiosk, a talk without a network, or a static web host. Only three.js is still loaded from
+       the internet. Visitors who may only view a scene do not get this button.</p>
+
+    <h2 id="size">Size limit</h2>
+    <p>One trajectory may take up to 20 MB as stored (6 bytes per atom and frame), for example 1,100 atoms over
+       3,000 frames. This is a default of the hub, not of the format: it keeps a scene downloadable in seconds and
+       the hosting within its free quota. If a file is larger, keep one frame in N when importing, or ask the
+       administrator, who can raise the limit for you.</p>
+  </article>
+
+  <footer class="foot">
+    <span>Atomistic Hub</span>
+    <a href="/about">About</a>
+    <a href="/library">Library</a>
+    <a href="/guide">Guide</a>
+    <a href="/terms">Hosting terms</a>
+  </footer>
+</div>
+</body>
+</html>
